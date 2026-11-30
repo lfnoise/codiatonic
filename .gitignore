@@ -1,2 +1,11 @@
 codiatonic
 out.txt
+
+# LaTeX build files (the PDF itself is tracked)
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
