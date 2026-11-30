@@ -26,8 +26,9 @@ The note [`codiatonic-note.pdf`](codiatonic-note.pdf) covers the definitions, me
 ## Build and run
 
 ```sh
-clang++ -std=c++17 -O2 -o codiatonic codiatonic.cpp
-./codiatonic > out.txt
+make          # build the program and the PDF note
+make run      # run the search, writing out.txt
+make clean    # remove the program, out.txt and LaTeX build files
 ```
 
 Any C++17 compiler works. The full search takes under a second and writes about 4 MB.
@@ -48,10 +49,11 @@ Rows are grouped by the largest k they reach, with a summary of the counts at th
 ## Rebuilding the note
 
 ```sh
-tectonic codiatonic-note.tex
+make pdf                    # uses tectonic
+make pdf LATEX=pdflatex     # or pdflatex, run twice so references resolve
 ```
 
-`pdflatex` also works.
+`make clean` leaves the PDF in place, since it's part of the repository.
 
 ## License
 
