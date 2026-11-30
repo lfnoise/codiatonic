@@ -1,0 +1,178 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\row}[1]{\texttt{#1}}
+
+\title{Codiatonic Twelve-Tone Rows}
+\author{James McCartney}
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Up to transposition, inversion, retrograde and rotation, 103,948 twelve-tone
+rows have every 3 consecutive pitches inside one diatonic scale. The count
+falls to 3,065 for every 4, 263 for every 5, 15 for every 6, and 1 for every
+7: the cycle of fourths. Of the 79 all-interval rows among them, none survives
+at length 4, though a few do when read as open rather than looped rows. All
+figures come from an exhaustive computer search.
+\end{abstract}
+
+\section{Definitions}
+
+\begin{itemize}
+  \item \textbf{Notation.} Pitch classes are written 0--9, T (10) and E (11),
+    so \row{0123456789TE} is the chromatic scale.
+  \item \textbf{Codiatonic.} A set of pitch classes is \emph{codiatonic} if it
+    lies inside one of the 12 diatonic (major-scale) collections. Every pair of
+    pitches is codiatonic, since the diatonic scale contains every interval.
+  \item \textbf{$k$-codiatonic row.} A row is \emph{$k$-codiatonic} if every
+    stretch of $k$ consecutive pitches is codiatonic. Stretches wrap around
+    from the last pitch to the first, so the row is treated as a loop.
+  \item \textbf{Equivalence.} Rows related by transposition, inversion,
+    retrograde or rotation, in any combination, are counted as one row. These
+    operations form a group of up to 576 transformations. Each row is printed
+    in its lexicographically smallest form, which always begins with 0.
+\end{itemize}
+
+Wrapping is what makes rotation a sensible equivalence: without it, rotating a
+row could change whether it qualifies. A $k$-codiatonic row is also
+$j$-codiatonic for every $j < k$, so each row is assigned to the largest $k$ it
+reaches.
+
+\section{Method}
+
+A C++ program enumerates every row beginning with 0, which reaches every row
+since transposition can always bring a row to start on 0. It abandons a partial
+row as soon as three adjacent pitches fail to be codiatonic. Each complete row
+is then tested on all of its wrapped stretches to find the largest $k$ it
+reaches. It is kept only if it is the smallest of the 576 transformed versions
+of itself. The full search takes under one second.
+
+Codiatonicity is a lookup in a table of all 4,096 pitch-class sets, built once
+by testing each set against the 12 diatonic collections.
+
+\section{Results}
+
+The number of rows drops more than tenfold with each added note, from
+103,948 at length 3 to a single row at length 7 (Table~\ref{tab:counts}).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{crrr}
+\toprule
+$k$ & Rows that are & Rows whose & All-interval \\
+    & $k$-codiatonic   & largest $k$ is this & among them \\
+\midrule
+7 & 1       & 1       & 0  \\
+6 & 15      & 14      & 0  \\
+5 & 263     & 248     & 0  \\
+4 & 3,065   & 2,802   & 0  \\
+3 & 103,948 & 100,883 & 79 \\
+\bottomrule
+\end{tabular}
+\caption{Number of $k$-codiatonic rows, counted up to equivalence.}
+\label{tab:counts}
+\end{table}
+
+The only 7-codiatonic row is the cycle of fourths, \row{05T3816E4927}: any seven
+consecutive fourths form a diatonic scale. No row reaches 8, since a diatonic
+scale has only seven notes. A typical 6-codiatonic row is \row{02496E1385T7}.
+
+The condition is strict because it applies to every stretch. All but 12 rows
+contain some codiatonic stretch longer than their $k$: 39,076 of the 103,948
+contain a full seven-note diatonic stretch somewhere.
+
+\section{All-interval rows}
+
+No all-interval row is 4-codiatonic as a loop; 79 rows are 3-codiatonic. A
+row counts as all-interval if some rotation of it has 11 distinct successive
+intervals. The interval from the last note back to the first is then always a
+tritone, because
+\[
+  1 + 2 + \cdots + 11 = 66 \equiv 6 \pmod{12}.
+\]
+So a looped all-interval row contains exactly two tritone steps.
+
+Read as open rows, the 3,856 all-interval rows that begin on 0 (here not reduced by
+equivalence) do better: 16 are
+4-codiatonic and none is 5-codiatonic. For example, \row{01738T254E96} has
+intervals 1 6 8 5 2 4 3 11 7 10 9, and only its wrapped stretch \row{9 6 0 1}
+fails.
+
+Why closing the loop is fatal, in outline:
+
+\begin{enumerate}
+  \item Multiplying by 7 maps pitch classes onto the circle of fifths. A
+    diatonic collection is then any 7 adjacent positions, so a set is
+    codiatonic exactly when it spans at most 6 fifths.
+  \item A tritone spans exactly 6 fifths. Any stretch containing one must keep
+    every other note on one side of it; only two diatonic collections contain
+    a given tritone.
+  \item For 4-note stretches, this forces the intervals into and out of each
+    tritone to come both from $\{1,3,5,8,10\}$ or both from
+    $\{2,4,7,9,11\}$. The same holds for the two-interval sums on either side.
+    Applied to both tritones, this leaves 4 of the 3,856 rows.
+  \item Those 4 fail elsewhere. In \row{01T29E547386} the fifths-steps run
+    \[ -5,\ +3,\ +4,\ +1,\ +2,\ +6,\ +5,\ -3,\ -4,\ -1,\ -2,\ +6,\ \]
+    and the run $+3, +4, +1$
+    spans 8 fifths, so \row{T 2 9 E} is not codiatonic.
+\end{enumerate}
+
+Steps 1 to 3 explain most of the effect. The final elimination rests on the
+exhaustive check; a short proof remains open.
+
+\section{Related work}
+
+A web search found no prior enumeration of this kind; journal literature is
+poorly indexed, so this needs checking. The nearest work:
+
+\begin{itemize}
+  \item Robert Morris's BIP function lists the set-classes of a row's
+    overlapping segments; $k$-codiatonicity is a filter on those
+    segments~\cite{morris}.
+  \item The 576-element group of transposition, inversion, retrograde and
+    rotation appears in~\cite{symmetry}.
+  \item All-interval rows were classified by Morris and
+    Starr~\cite{morrisstarr}. The 3,856 rows beginning on 0 found here match
+    the published count~\cite{wiki,hitchhiker}.
+  \item All-trichord rows apply the same every-stretch idea to a different
+    property~\cite{omt}.
+  \item Diatonic segments in rows by Berg, Krenek and Dallapiccola are
+    discussed piece by piece, not enumerated.
+\end{itemize}
+
+These sources were located by search and not read in full.
+
+\section{Reproducing}
+
+The program is a single file, \texttt{codiatonic.cpp}. Build it with
+\begin{center}
+\texttt{clang++ -std=c++17 -O2 -o codiatonic codiatonic.cpp}
+\end{center}
+It prints every row grouped by $k$, its longest codiatonic stretches, any
+all-interval rotations, and a summary.
+
+\begin{thebibliography}{9}
+\bibitem{morris} R. Morris, \emph{Elementary Twelve-Tone Theory}.
+  \url{https://ecmc.rochester.edu/rdm/pdflib/el.12ttth.pdf}
+\bibitem{symmetry} \emph{Symmetry in Musical 12-Tone Rows}.
+  \url{https://lbj.utexas.edu/sites/default/files/file/faculty/Symmetry\%20in\%20Musical\%2012-Tone\%20Rows.pdf}
+\bibitem{morrisstarr} R. Morris and D. Starr, ``The Structure of All-Interval
+  Series,'' \emph{Journal of Music Theory} 18(2), 1974.
+\bibitem{wiki} ``All-interval twelve-tone row,'' Wikipedia.
+  \url{https://en.wikipedia.org/wiki/All-interval_twelve-tone_row}
+\bibitem{hitchhiker} \emph{The Hitchhiker's Guide to the All-Interval 12-Tone
+  Rows}. \url{https://arxiv.org/pdf/2006.05007}
+\bibitem{omt} \emph{Open Music Theory}, ``Row Properties.''
+  \url{https://viva.pressbooks.pub/openmusictheory/chapter/row-properties/}
+\end{thebibliography}
+
+\end{document}
