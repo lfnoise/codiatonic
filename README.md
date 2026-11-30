@@ -52,3 +52,7 @@ tectonic codiatonic-note.tex
 ```
 
 `pdflatex` also works.
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).
