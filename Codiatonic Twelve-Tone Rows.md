@@ -2,7 +2,7 @@
 
 Nov 30, 2026 · @James McCartney
 
-Up to transposition, inversion, retrograde and rotation, 103,948 twelve-tone rows have every 3 consecutive pitches inside one diatonic scale. The count falls to 3,065 for every 4, 263 for every 5, 15 for every 6, and 1 for every 7: the cycle of fourths. Of the 79 all-interval rows among them, none survives at length 4, though a few do when read as open rather than looped rows. All figures come from an exhaustive computer search.
+Up to transposition, inversion, retrograde and rotation, 103,948 twelve-tone rows have every 3 consecutive pitches inside one diatonic scale. The count falls to 3,065 for every 4, 263 for every 5, 15 for every 6, and 1 for every 7: the cycle of fourths. Of the 79 all-interval rows among them, none survives at length 4, though a few do when read as open rather than looped rows. In the opposite direction, only two rows avoid codiatonic stretches of 3 entirely, and 4,243 more avoid them at length 4. All figures come from an exhaustive computer search.
 
 ## Definitions
 
@@ -50,6 +50,24 @@ Why closing the loop is fatal, in outline:
 
 Steps 1 to 3 explain most of the effect. The final elimination rests on the exhaustive check; a short proof remains open.
 
+## Anticodiatonic rows
+
+The opposite question asks for rows that avoid diatonic scales: rows in which *no* stretch of k consecutive pitches is codiatonic. A second program, `anticodiatonic.cpp`, answers it with the same loop and equivalence conventions. If no stretch of k is codiatonic, no longer stretch can be, since it contains one of length k. So each row is assigned to the *shortest* k at which it has no codiatonic stretch. Lengths run from 3, the first that can fail, to 7: no stretch of 8 different pitches fits in a seven-note scale, so every row qualifies at 8.
+
+| k | Rows where k is the shortest length with no codiatonic stretch |
+| --- | --- |
+| 3 | 2 |
+| 4 | 4,243 |
+| 5 | 118,770 |
+| 6 | 337,467 |
+| 7 | 260,421 |
+
+Only two rows have no codiatonic stretch of 3: the chromatic scale `0123456789TE` and `0123E7T69584`. Only three trichord types fail to fit a diatonic scale: the chromatic cluster (012), a semitone plus a major third (014), and the augmented triad (048). Every three adjacent pitches in these two rows form one of them.
+
+The rows in none of the groups are exactly those with a complete diatonic scale as 7 consecutive pitches. Such a stretch makes every shorter stretch inside it codiatonic, so the row fails at every length from 3 to 7. Conversely, a row whose 7-stretches are all non-diatonic falls into the group for 7 or a shorter length.
+
+The search is pruned on 7-stretches: a partial row is abandoned once seven adjacent pitches form a diatonic scale. It takes about four seconds.
+
 ## Related work
 
 A web search found no prior enumeration of this kind; journal literature is poorly indexed, so this needs checking. The nearest work:
@@ -64,4 +82,4 @@ These sources were located by search and not read in full.
 
 ## Reproducing
 
-The program is a single file, `codiatonic.cpp`. Build it with `clang++ -std=c++17 -O2 -o codiatonic codiatonic.cpp`; it prints every row grouped by k, its longest codiatonic stretches, any all-interval rotations, and a summary.
+Each program is a single file, `codiatonic.cpp` or `anticodiatonic.cpp`. Build one with `clang++ -std=c++17 -O2 -o codiatonic codiatonic.cpp`. `codiatonic` prints every row grouped by k, its longest codiatonic stretches, any all-interval rotations, and a summary. `anticodiatonic` prints every row grouped by the shortest k with no codiatonic stretch, and a summary.
