@@ -4,16 +4,22 @@ LATEX    ?= tectonic
 
 .PHONY: all run pdf clean
 
-all: codiatonic codiatonic-note.pdf
+all: codiatonic anticodiatonic codiatonic-note.pdf
 
 codiatonic: codiatonic.cpp
 	$(CXX) $(CXXFLAGS) -o $@ $<
 
-# Write the full listing of rows to out.txt.
-run: out.txt
+anticodiatonic: anticodiatonic.cpp
+	$(CXX) $(CXXFLAGS) -o $@ $<
+
+# Write the listings of rows to out.txt and anti.txt.
+run: out.txt anti.txt
 
 out.txt: codiatonic
 	./codiatonic > $@
+
+anti.txt: anticodiatonic
+	./anticodiatonic > $@
 
 pdf: codiatonic-note.pdf
 
@@ -26,4 +32,4 @@ else
 endif
 
 clean:
-	rm -f codiatonic out.txt *.aux *.log *.out *.toc *.fls *.fdb_latexmk *.synctex.gz
+	rm -f codiatonic anticodiatonic out.txt anti.txt *.aux *.log *.out *.toc *.fls *.fdb_latexmk *.synctex.gz

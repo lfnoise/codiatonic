@@ -1,5 +1,7 @@
 codiatonic
 out.txt
+anticodiatonic
+anti.txt
 
 # LaTeX build files (the PDF itself is tracked)
 *.aux
